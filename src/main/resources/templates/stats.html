@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Analytics</title>
+    <meta charset="UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f3f4f6;
+        }
+
+        .wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #2563eb;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+            padding: 16px 18px;
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #111827;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <div class="top-bar">
+        <div class="title">Submission Analytics</div>
+        <a th:href="@{/}" class="back-link">&laquo; Back to Calendar</a>
+    </div>
+
+    <div class="card">
+        <h3>Weekly Submission</h3>
+        <div class="chart-container">
+            <canvas id="perDayChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Forms submitted per vendor</h3>
+        <div class="chart-container">
+            <canvas id="perVendorChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Thymeleaf -> JS data -->
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const dateLabels   = /*[[${dateLabels}]]*/ [];
+    const dateCounts   = /*[[${dateCounts}]]*/ [];
+    const vendorLabels = /*[[${vendorLabels}]]*/ [];
+    const vendorCounts = /*[[${vendorCounts}]]*/ [];
+    /*]]>*/
+</script>
+
+<script>
+    // Per-day chart (line)
+// Per-day chart (current week, Mon–Fri) - BAR
+const ctxDay = document.getElementById('perDayChart').getContext('2d');
+new Chart(ctxDay, {
+    type: 'bar',
+    data: {
+        labels: dateLabels,   // e.g. ["2025-12-08", "2025-12-09", ...]
+        datasets: [{
+            label: 'Submissions',
+            data: dateCounts
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                precision: 0
+            }
+        }
+    }
+});
+
+
+    // Per-vendor chart (bar)
+    const ctxVendor = document.getElementById('perVendorChart').getContext('2d');
+    new Chart(ctxVendor, {
+        type: 'bar',
+        data: {
+            labels: vendorLabels,
+            datasets: [{
+                label: 'Submissions',
+                data: vendorCounts
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            scales: {
+                x: { beginAtZero: true, precision: 0 }
+            }
+        }
+    });
+</script>
+</body>
+</html>
